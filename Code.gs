@@ -1,7 +1,7 @@
 /**
  * APLIKASI WEB SOSIAL SELAYAR
  * Daftar aplikasi dibaca dari Google Sheet dengan kolom:
- * Nama | Link/URL | Spreadsheet | Editor | Gambar (opsional)
+ * Nama | Link/URL | Spreadsheet | Editor | Gambar (opsional) | Deskripsi (opsional)
  * Tambah baris baru di sheet = aplikasi baru otomatis muncul.
  */
 
@@ -38,6 +38,7 @@ function getApps() {
   const iSheet = col(['spreadsheet', 'sheet']);
   const iEdit = col(['editor', 'script', 'kode']);
   const iImg = col(['gambar', 'image', 'foto']);
+  const iDesc = col(['deskripsi', 'keterangan']);
   if (iNama < 0 || iUrl < 0) throw new Error('Header "Nama" dan "Link/URL" wajib ada di baris pertama.');
 
   const link = (row, i) => {
@@ -53,7 +54,8 @@ function getApps() {
       url: link(r, iUrl),
       sheet: link(r, iSheet),
       editor: link(r, iEdit),
-      gambar: link(r, iImg)
+      gambar: link(r, iImg),
+      deskripsi: iDesc < 0 ? '' : String(r[iDesc].getText()).trim()
     }))
     .filter(a => a.nama && a.url);
 }
