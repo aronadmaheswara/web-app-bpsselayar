@@ -1,0 +1,59 @@
+/**
+ * APLIKASI WEB SOSIAL SELAYAR
+ * Daftar aplikasi dibaca dari Google Sheet dengan kolom:
+ * Nama | Link/URL | Spreadsheet | Editor | Gambar (opsional)
+ * Tambah baris baru di sheet = aplikasi baru otomatis muncul.
+ */
+
+// Kosongkan jika script dibuat dari menu Ekstensi > Apps Script di dalam sheet daftar.
+// Isi dengan ID spreadsheet jika script berdiri sendiri.
+const SHEET_ID = '';
+// Kosongkan untuk memakai sheet (tab) pertama.
+const SHEET_NAME = '';
+
+function doGet(e) {
+  // Mode API: dipakai saat halaman di-hosting di GitHub Pages / Netlify.
+  if (e && e.parameter && e.parameter.api) {
+    return ContentService.createTextOutput(JSON.stringify(getApps()))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+  return HtmlService.createHtmlOutputFromFile('Index')
+    .setTitle('APLIKASI WEB SOSIAL SELAYAR')
+    .addMetaTag('viewport', 'width=device-width, initial-scale=1');
+}
+
+function getApps() {
+  const ss = SHEET_ID ? SpreadsheetApp.openById(SHEET_ID) : SpreadsheetApp.getActive();
+  const sh = SHEET_NAME ? ss.getSheetByName(SHEET_NAME) : ss.getSheets()[0];
+  if (!sh) throw new Error('Sheet "' + SHEET_NAME + '" tidak ditemukan.');
+
+  const rt = sh.getDataRange().getRichTextValues();
+  if (rt.length < 2) return [];
+
+  // Kolom dikenali dari nama header, jadi urutan kolom boleh berubah.
+  const head = rt[0].map(c => String(c.getText()).trim().toLowerCase());
+  const col = names => head.findIndex(h => names.includes(h));
+  const iNama = col(['nama', 'aplikasi', 'judul']);
+  const iUrl = col(['link/url', 'link', 'url']);
+  const iSheet = col(['spreadsheet', 'sheet']);
+  const iEdit = col(['editor', 'script', 'kode']);
+  const iImg = col(['gambar', 'image', 'foto']);
+  if (iNama < 0 || iUrl < 0) throw new Error('Header "Nama" dan "Link/URL" wajib ada di baris pertama.');
+
+  const link = (row, i) => {
+    if (i < 0) return '';
+    const c = row[i];
+    const u = (c.getLinkUrl() || c.getText() || '').trim();
+    return /^https?:\/\//i.test(u) ? u : '';
+  };
+
+  return rt.slice(1)
+    .map(r => ({
+      nama: String(r[iNama].getText()).trim(),
+      url: link(r, iUrl),
+      sheet: link(r, iSheet),
+      editor: link(r, iEdit),
+      gambar: link(r, iImg)
+    }))
+    .filter(a => a.nama && a.url);
+}
