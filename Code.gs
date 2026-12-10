@@ -59,3 +59,11 @@ function getApps() {
     }))
     .filter(a => a.nama && a.url);
 }
+
+// Preferensi tampilan (tema dan warna) tersimpan per pengguna.
+function getPrefs() {
+  return PropertiesService.getUserProperties().getProperty('abem_prefs');
+}
+function setPrefs(s) {
+  PropertiesService.getUserProperties().setProperty('abem_prefs', String(s).slice(0, 9000));
+}
