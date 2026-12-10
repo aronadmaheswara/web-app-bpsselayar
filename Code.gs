@@ -10,6 +10,8 @@
 const SHEET_ID = '';
 // Kosongkan untuk memakai sheet (tab) pertama.
 const SHEET_NAME = '';
+// Ikon tab untuk versi Apps Script: isi dengan URL https gambar PNG (misal favicon.png di GitHub Pages Anda). Boleh kosong.
+const FAVICON_URL = '';
 
 function doGet(e) {
   // Mode API: dipakai saat halaman di-hosting di GitHub Pages / Netlify.
@@ -17,9 +19,11 @@ function doGet(e) {
     return ContentService.createTextOutput(JSON.stringify(getApps()))
       .setMimeType(ContentService.MimeType.JSON);
   }
-  return HtmlService.createHtmlOutputFromFile('Index')
+  const out = HtmlService.createHtmlOutputFromFile('Index')
     .setTitle('APLIKASI WEB SOSIAL SELAYAR')
     .addMetaTag('viewport', 'width=device-width, initial-scale=1');
+  if (FAVICON_URL) out.setFaviconUrl(FAVICON_URL);
+  return out;
 }
 
 function getApps() {
